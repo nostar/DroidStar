@@ -730,6 +730,7 @@ void M17::process_modem_data(QByteArray d)
 			txframe.append((char)netframe[29] & 0xff);
 			txframe.append((char *)&netframe[30], 16);
 			txframe.append(2, 0x00);
+			encodeCRC16(reinterpret_cast<uint8_t *>(txframe.data()), txframe.size());
 			m_udp->writeDatagram(txframe, m_address, m_modeinfo.port);
 
             if(m_debug){
@@ -825,7 +826,6 @@ void M17::transmit()
 
 		uint8_t src[10];
 		uint8_t dst[10];
-		uint8_t lsf[30];
 		memset(dst, ' ', 9);
 		memcpy(dst, m_refname.toLocal8Bit(), m_refname.size());
 
@@ -853,19 +853,14 @@ void M17::transmit()
 		txframe.append((char)tx_cnt & 0xff);
 		txframe.append((char *)c2, 16);
 
-		for(int i = 0; i < 28; ++i){
-			lsf[i] = txframe.data()[6+i];
-		}
-
-		encodeCRC16(lsf, M17_LSF_LENGTH_BYTES);
-		txframe.append(lsf[28]);
-		txframe.append(lsf[29]);
+		txframe.append(2, 0x00);
 
         if(m_mdirect){
 			send_modem_data(txframe);
 			m_rxwatchdog = 0;
 		}
 		else{
+			encodeCRC16(reinterpret_cast<uint8_t *>(txframe.data()), txframe.size());
 			m_udp->writeDatagram(txframe, m_address, m_modeinfo.port);
 		}
 
@@ -929,6 +924,7 @@ void M17::transmit()
 			m_modeinfo.stream_state = STREAM_END;
 		}
 		else{
+			encodeCRC16(reinterpret_cast<uint8_t *>(txframe.data()), txframe.size());
 			m_udp->writeDatagram(txframe, m_address, m_modeinfo.port);
 		}
 		txstreamid = 0;
