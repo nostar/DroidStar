@@ -16,6 +16,7 @@
 #define MBEVOCODER_H
 
 #include <cinttypes>
+#include <stdlib.h>
 #include "ambe2.h"
 #include "imbe_vocoder/imbe_vocoder.h"
 

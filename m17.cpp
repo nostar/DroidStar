@@ -154,63 +154,25 @@ void M17::decode_callsign(uint8_t *callsign)
 
 void M17::set_mode(bool m)
 {
-#ifdef USE_EXTERNAL_CODEC2
-	if(m_c2){
-		codec2_destroy(m_c2);
-		m_c2 = NULL;
-	}
-
-	if(m){
-		m_c2 = codec2_create(CODEC2_MODE_3200);
-	}
-	else{
-		m_c2 = codec2_create(CODEC2_MODE_1600);
-	}
-#else
 	// Start each stream (RX or TX) with fresh codec state, so the end of the
 	// previous stream does not bleed into the first frames of the next one.
 	delete m_c2;
 	m_c2 = new CCodec2(m);
-#endif
 }
 
 bool M17::get_mode()
 {
 	bool m = true;
-#ifdef USE_EXTERNAL_CODEC2
-	if(m_c2){
-		if(codec2_samples_per_frame(m_c2) == 160){
-			m = true;
-		}
-		else{
-			m = false;
-		}
-	}
-#else
 	return m_c2->codec2_get_mode();
-#endif
-	return m;
 }
 void M17::decode_c2(int16_t *audio, uint8_t *c)
 {
-#ifdef USE_EXTERNAL_CODEC2
-	if(m_c2){
-		codec2_decode(m_c2, audio, c);
-	}
-#else
 	m_c2->codec2_decode(audio, c);
-#endif
 }
 
 void M17::encode_c2(int16_t *audio, uint8_t *c)
 {
-#ifdef USE_EXTERNAL_CODEC2
-	if(m_c2){
-		codec2_encode(m_c2, c, audio);
-	}
-#else
 	m_c2->codec2_encode(c, audio);
-#endif
 }
 
 void M17::process_udp()
@@ -237,9 +199,7 @@ void M17::process_udp()
 	if((buf.size() == 4) && (::memcmp(buf.data(), "ACKN", 4U) == 0)){
 		if(m_modeinfo.status == CONNECTING){
 			m_modeinfo.status = CONNECTED_RW;
-#ifndef USE_EXTERNAL_CODEC2
 			m_c2 = new CCodec2(true);
-#endif
 			m_txtimer = new QTimer();
 			connect(m_txtimer, SIGNAL(timeout()), this, SLOT(transmit()));
 			m_rxtimer = new QTimer();
@@ -395,9 +355,7 @@ void M17::mmdvm_direct_connect()
 		qDebug() << "No modem, cant do MMDVM_DIRECT";
 	}
 
-#ifndef USE_EXTERNAL_CODEC2
 	m_c2 = new CCodec2(true);
-#endif
 	m_txtimer = new QTimer();
 	connect(m_txtimer, SIGNAL(timeout()), this, SLOT(transmit()));
 	m_rxtimer = new QTimer();
@@ -730,6 +688,7 @@ void M17::process_modem_data(QByteArray d)
 			txframe.append((char)netframe[29] & 0xff);
 			txframe.append((char *)&netframe[30], 16);
 			txframe.append(2, 0x00);
+            encodeCRC16(reinterpret_cast<uint8_t *>(txframe.data()), txframe.size());
 			m_udp->writeDatagram(txframe, m_address, m_modeinfo.port);
 
             if(m_debug){
@@ -825,7 +784,6 @@ void M17::transmit()
 
 		uint8_t src[10];
 		uint8_t dst[10];
-		uint8_t lsf[30];
 		memset(dst, ' ', 9);
 		memcpy(dst, m_refname.toLocal8Bit(), m_refname.size());
 
@@ -852,20 +810,15 @@ void M17::transmit()
 		txframe.append((char)(tx_cnt >> 8));
 		txframe.append((char)tx_cnt & 0xff);
 		txframe.append((char *)c2, 16);
+        txframe.append(2, 0x00);
 
-		for(int i = 0; i < 28; ++i){
-			lsf[i] = txframe.data()[6+i];
-		}
-
-		encodeCRC16(lsf, M17_LSF_LENGTH_BYTES);
-		txframe.append(lsf[28]);
-		txframe.append(lsf[29]);
 
         if(m_mdirect){
 			send_modem_data(txframe);
 			m_rxwatchdog = 0;
 		}
 		else{
+            encodeCRC16(reinterpret_cast<uint8_t *>(txframe.data()), txframe.size());
 			m_udp->writeDatagram(txframe, m_address, m_modeinfo.port);
 		}
 
@@ -929,6 +882,7 @@ void M17::transmit()
 			m_modeinfo.stream_state = STREAM_END;
 		}
 		else{
+            encodeCRC16(reinterpret_cast<uint8_t *>(txframe.data()), txframe.size());
 			m_udp->writeDatagram(txframe, m_address, m_modeinfo.port);
 		}
 		txstreamid = 0;

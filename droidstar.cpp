@@ -239,9 +239,44 @@ void DroidStar::tts_text_changed(QString ttstxt)
 	emit input_source_changed(m_tts, m_ttstxt);
 }
 
-void DroidStar::obtain_asl_wt_creds()
+void DroidStar::obtain_asl_aa_token()
 {
-    qDebug() << "obtain_asl_wt_creds() called";
+    qDebug() << "obtain_asl_aa_token() called";
+    if(m_asl_uuid == "generate") m_asl_uuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QNetworkAccessManager *manager = new QNetworkAccessManager(this);
+    QUrl url("https://api.allstarlink.org/v1/appauth/request");
+    QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+
+    QJsonObject jsonObject;
+    jsonObject["username"] = m_callsign;
+    jsonObject["password"] = m_asl_password;
+    //jsonObject["request-id"] = "";
+    jsonObject["client-id"] = m_asl_uuid;
+
+    QJsonDocument jsonDoc(jsonObject);
+    QByteArray jsonData = jsonDoc.toJson(QJsonDocument::Compact);
+
+    QObject::connect(manager, &QNetworkAccessManager::finished, [](QNetworkReply *reply) {
+        if (reply->error() == QNetworkReply::NoError) {
+            QByteArray response = reply->readAll();
+            qDebug() << "Success! Response data:" << response;
+            QJsonDocument json = QJsonDocument::fromJson(response);
+        } else {
+            qDebug() << "Error occurred:" << reply->errorString();
+        }
+
+        // Clean up the reply and the manager when done
+        reply->deleteLater();
+        reply->manager()->deleteLater();
+    });
+
+    manager->post(request, jsonData);
+}
+
+void DroidStar::obtain_asl_wt_token()
+{
+    qDebug() << "obtain_asl_wt_token() called";
     QNetworkAccessManager *manager = new QNetworkAccessManager(this);
 	QUrl url("https://www.allstarlink.org/portal/login.php");
 	QNetworkRequest request(url);
@@ -361,7 +396,7 @@ void DroidStar::process_connect()
             m_refname = m_saved_iaxhost;
             qDebug() << "m_refname:m_wt_callingname:m_asl_password == " << m_refname << ":" << m_wt_callingname << ":" << m_asl_password;
             if ((m_hostmap[m_refname].contains(".nodes.allstarlink.org")) && (m_wt_callingname.isEmpty() || (m_asl_password != m_wt_callingname_pass))) {
-                obtain_asl_wt_creds();
+                obtain_asl_wt_token();
                 return;
             }
         }
@@ -675,6 +710,7 @@ void DroidStar::save_settings()
 	m_settings->setValue("TGIFPASSWORD", m_tgif_password);
 	m_settings->setValue("ADNPASSWORD", m_adn_password);
 	m_settings->setValue("ASLPASSWORD", m_asl_password);
+    m_settings->setValue("ASLUUID", m_asl_uuid);
 	m_settings->setValue("DMRTGID", m_dmr_destid);
 	m_settings->setValue("DMRLAT", m_latitude);
 	m_settings->setValue("DMRLONG", m_longitude);
@@ -739,6 +775,7 @@ void DroidStar::process_settings()
 	m_tgif_password = m_settings->value("TGIFPASSWORD").toString().simplified();
 	m_adn_password = m_settings->value("ADNPASSWORD").toString().simplified();
 	m_asl_password = m_settings->value("ASLPASSWORD").toString().simplified();
+    m_asl_uuid = m_settings->value("ASLUUID", "generate").toString().simplified();
 	m_latitude = m_settings->value("DMRLAT", "0").toString().simplified();
 	m_longitude = m_settings->value("DMRLONG", "0").toString().simplified();
 	m_location = m_settings->value("DMRLOC").toString().simplified();

@@ -258,7 +258,8 @@ public slots:
 	void set_output_level(unsigned short l){ m_outlevel = l; }
 	void tts_changed(QString);
 	void tts_text_changed(QString);
-	void obtain_asl_wt_creds();
+    void obtain_asl_aa_token();
+    void obtain_asl_wt_token();
 private:
 	int connect_status;
 	bool m_update_host_files;
@@ -273,6 +274,7 @@ private:
 	QString m_tgif_password;
 	QString m_adn_password;
 	QString m_asl_password;
+    QString m_asl_uuid;
 	QString m_latitude;
 	QString m_longitude;
 	QString m_location;
