@@ -17,7 +17,6 @@
 
 #include <cinttypes>
 #include <stdlib.h>
-#include "ambe2.h"
 #include "imbe_vocoder/imbe_vocoder.h"
 
 extern "C" {
@@ -116,8 +115,6 @@ public:
 	
 private:
 	imbe_vocoder vocoder;
-    ambe2_decoder *d;
-    ambe2_encoder *e;
 	mbelibParms *m_mbelibParms;
     int m_errs2;
     char m_err_str[64];

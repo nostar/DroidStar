@@ -75,43 +75,9 @@ qt_add_executable(DroidStar WIN32 MACOSX_BUNDLE
     m17.cpp m17.h
     main.cpp
     mbe/ambe.cpp
-    mbe/ambe2.cc mbe/ambe2.h
     mbe/ambe3600x2400.cpp
     mbe/ambe3600x2450.cpp
-    mbe/analysis.cc mbe/analysis.h
-    mbe/api.cc
-    mbe/codebook.cc mbe/codebook.h
-    mbe/codebook_set.cc
-    mbe/constants.h
-    mbe/cosine.cc
-    mbe/decoder.cc mbe/decoder.h
-    mbe/decoder_api.cc
-    mbe/decoder_options.cc mbe/decoder_options.h
-    mbe/decoder_synth.cc mbe/decoder_synth.h
-    mbe/decoder_tables.cc mbe/decoder_tables.h
-    mbe/dequant.cc mbe/dequant.h
-    mbe/enc_analysis.cc
-    mbe/encoder.cc mbe/encoder.h
-    mbe/encoder_api.cc
-    mbe/enc_pitch_net.cc
-    mbe/enc_tables.h
-    mbe/enhance.cc mbe/enhance.h
-    mbe/fastmath.cc mbe/fastmath.h
-    mbe/fec.cc mbe/fec.h
-    mbe/fft.cc mbe/fft.h
-    mbe/frame.cc mbe/frame.h
-    mbe/frame_layout.cc
-    mbe/golay.cc
-    mbe/halfrate.h
-    mbe/history.h
     mbe/mbevocoder.cpp mbe/mbevocoder.h
-    mbe/numeric.h
-    mbe/options.cc
-    mbe/options.h
-    mbe/pitch.cc mbe/pitch.h
-    mbe/shape_quantizer.cc
-    mbe/shape_quantizer.h
-    mbe/tables.h
     mbe/vocoder_tables.h
     mode.cpp mode.h
     nxdn.cpp nxdn.h
