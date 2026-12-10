@@ -86,7 +86,7 @@ void P25::process_udp()
 			m_ping_timer->start(5000);
 			m_audio = new AudioEngine(m_audioin, m_audioout);
 			m_audio->init();
-			m_modeinfo.sw_vocoder_loaded = true;
+            m_modeinfo.sw_vocoder_loaded = load_vocoder_plugin();
 		}
 		if((m_modeinfo.stream_state == STREAM_LOST) || (m_modeinfo.stream_state == STREAM_END) ){
 			m_modeinfo.stream_state = STREAM_IDLE;
@@ -256,12 +256,12 @@ void P25::transmit()
 				m_ttscnt++;
 			}
 		}
-        m_imbevocoder.encode_4400(pcm, imbe);
+         m_mbevocoder->encode_4400(pcm, imbe);
 	}
 #endif
 	if(m_ttsid == 0){
 		if(m_audio->read(pcm, 160)){
-            m_imbevocoder.encode_4400(pcm, imbe);
+            m_mbevocoder->encode_4400(pcm, imbe);
 		}
 		else{
 			return;
@@ -441,7 +441,7 @@ void P25::process_rx_data()
 			imbe[i] = m_rxcodecq.dequeue();
 		}
 
-        m_imbevocoder.decode_4400(pcm, imbe);
+        m_mbevocoder->decode_4400(pcm, imbe);
 		m_audio->write(pcm, 160);
 		emit update_output_level(m_audio->level());
 	}

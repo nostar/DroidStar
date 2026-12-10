@@ -22,10 +22,6 @@
 #include "chamming.h"
 #include "MMDVMDefines.h"
 #include <cstring>
-#ifdef USE_MD380_VOCODER
-#include <md380_vocoder.h>
-#endif
-
 
 const uint32_t IMBE_INTERLEAVE[] = {
 	0,  7, 12, 19, 24, 31, 36, 43, 48, 55, 60, 67, 72, 79, 84, 91,  96, 103, 108, 115, 120, 127, 132, 139,
@@ -106,9 +102,6 @@ YSF::YSF() :
 {
     m_mode = "YSF";
 	m_attenuation = 5;
-#ifdef USE_MD380_VOCODER
-    md380_init();
-#endif
 }
 
 YSF::~YSF()
@@ -748,16 +741,12 @@ void YSF::transmit()
 	else{
 		if(m_txfullrate){
 			s = 11;
-            m_imbevocoder.encode_4400(pcm, ambe_frame);
+            m_mbevocoder->encode_4400(pcm, ambe_frame);
 		}
 		else{
 			s = 7;
 			if(m_modeinfo.sw_vocoder_loaded){
-#ifdef USE_MD380_VOCODER
-                md380_encode(ambe, pcm);
-#else
 				m_mbevocoder->encode_2450(pcm, ambe);
-#endif
 			}
 		}
 
@@ -1392,7 +1381,7 @@ void YSF::process_rx_data()
 		for(int i = 0; i < 11; ++i){
 			imbe[i] = m_rximbecodecq.dequeue();
 		}
-        m_imbevocoder.decode_4400(pcm, imbe);
+        m_mbevocoder->decode_4400(pcm, imbe);
 		m_audio->write(pcm, 160);
 		emit update_output_level(m_audio->level());
 	}
@@ -1413,11 +1402,7 @@ void YSF::process_rx_data()
 		}
 		else{
 			if(m_modeinfo.sw_vocoder_loaded){
-#ifdef USE_MD380_VOCODER
-                md380_decode(ambe, pcm);
-#else
 				m_mbevocoder->decode_2450(pcm, ambe);
-#endif
 			}
 			else{
 				memset(pcm, 0, 160 * sizeof(int16_t));

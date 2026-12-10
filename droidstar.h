@@ -401,7 +401,6 @@ private slots:
     void updatelog(QString);
 	void save_settings();
 	void update_output_level(unsigned short l){ m_outlevel = l;}
-	//void load_md380_fw();
 };
 
 #endif // DROIDSTAR_H

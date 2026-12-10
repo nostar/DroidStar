@@ -23,7 +23,6 @@
 #ifdef USE_FLITE
 #include <flite/flite.h>
 #endif
-#include "imbe_vocoder/imbe_vocoder.h"
 #include "mbe/mbevocoder.h"
 #include "audioengine.h"
 #if !defined(Q_OS_IOS)
@@ -206,7 +205,6 @@ protected:
 	QQueue<uint8_t> m_rxcodecq;
 	QQueue<uint8_t> m_txcodecq;
 	QQueue<uint8_t> m_rxmodemq;
-    imbe_vocoder m_imbevocoder;
     MBEVocoder *m_mbevocoder;
 	QString m_vocoder;
 	QString m_modemport;
